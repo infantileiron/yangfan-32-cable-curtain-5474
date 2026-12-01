@@ -40,5 +40,32 @@
     {"sample_id":"LM-P03","key":"reason","value":"跨度超训练覆盖"},
     {"sample_id":"LM-P04","key":"decision","value":"签发试调"},
     {"sample_id":"LM-P05","key":"reason","value":"台架上限低于最低标定张力"}
-  ]}
+  ]},
+  "curve_trials":{
+    "title":"候选曲线与现行样条分段试比",
+    "endpoints":{
+      "create":"POST /api/curve-trials",
+      "list":"GET /api/curve-trials",
+      "detail":"GET /api/curve-trials/{trial_id}",
+      "segments":"GET /api/curve-trials/{trial_id}/segments",
+      "resume":"POST /api/curve-trials/{trial_id}/resume"
+    },
+    "candidate_kinds":["exp_decay_ridge","linear_ridge","spline_ridge"],
+    "current_curve":"现行三次 B 样条（6 等距节点、三次、标准化岭回归 alpha=0.15）",
+    "rules":[
+      "两条曲线用同一数据版本的同批训练读数拟合。",
+      "同一挂样在训练标定范围内加力扫描，候选预测垂量不得回升。",
+      "按预定张力区间，用同批留出读数分段比较平均绝对误差。",
+      "空区间或任一方漏算/非有限预测，该段标缺证（missing）。",
+      "各段证据齐全、候选每段 MAE 都不变差且至少一段变好，才建议换用。",
+      "中断后仅续跑 pending 区间；重试不改换训练批、留出批与区间。"
+    ],
+    "conclusions":{
+      "recommend_switch":"建议换用候选曲线",
+      "keep_current":"维持现行样条",
+      "insufficient_evidence":"证据不足，暂不换用",
+      "monotonicity_rejected":"不建议换用：候选曲线预测垂量回升"
+    },
+    "seed_label":"候选指数曲线 vs 现行样条·预定四段试比（2026-11-29 班次）"
+  }
 }
